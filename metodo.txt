@@ -1,0 +1,11 @@
+RONDA 1 · Sorteo de demostración. Todos los participantes y premios son ficticios.
+
+El sorteo compartido ronda-publica-01 fija la lista y la ronda antes de conocer el resultado. Las pruebas personales quedan en el navegador. Los tiempos se expresan en segundos Unix (UTC). Quicknet publica la ronda r en 1692803367 + 3 × (r − 1). Se usa la primera ronda con fecha igual o posterior al cierre más 180 segundos en el ejemplo público, o al cierre más 9 segundos en cada prueba local. Si no se puede verificar la ronda, se espera esa misma ronda.
+
+El ticket número N corresponde a la posición N de titulares, contando desde 1. Su titular se identifica por el número del primer ticket que recibió. Cada persona tiene 1 ticket o 11 si completó 10 invitaciones. Las listas no contienen correos. La huella es SHA-256 del objeto lista en JSON UTF-8 compacto, en el orden de campos mostrado en compromiso.json, sin saltos ni espacios adicionales.
+
+Verificar la firma de la ronda de drand Quicknet con la clave pública de la red 52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971. El azar se obtiene con SHA-256 de los bytes de la firma. Usar hexadecimal en minúsculas para el azar y la huella.
+
+Empezar con todos los tickets en orden numérico y contador decimal en 0. En cada paso obtener SHA-256 del texto ASCII RONDA1|huella|azar|contador sustituyendo los tres campos por sus valores. Tomar los primeros 4 bytes como entero sin signo en orden big endian, x. Incrementar el contador tras cada intento. Si quedan n tickets, descartar x cuando x sea mayor o igual que 2^32 − (2^32 mod n) y repetir. Elegir el ticket en la posición 1 + (x mod n) y eliminar todos los del mismo titular, conservando el orden original. Repetir para obtener hasta dos suplentes de titulares distintos.
+
+El primer ticket seleccionado es el ganador. Los demás son suplentes en orden, solo ilustrativos. El método comprueba la coherencia del cálculo. La demostración no certifica identidades, entregas ni la fecha de las listas locales.
