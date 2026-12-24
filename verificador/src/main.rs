@@ -1,4 +1,4 @@
-// Verificador de Ronda 1. Se usa el mismo código en la web y en el ejecutable local.
+// Verificador de Ronda, listas 1 y 2. Se usa el mismo código en la web y en el ejecutable local.
 // cargo run --release --locked < acta.json
 use drand_verify::{G2PubkeyRfc, Pubkey, derive_randomness};
 use serde::{Deserialize, Serialize};
@@ -55,7 +55,7 @@ impl Lista {
         if !public && !(self.id.len() == 32 && self.id.bytes().all(|x| x.is_ascii_hexdigit())) {
             return Err("Identificador de prueba no válido.");
         }
-        if self.version != 1
+        if !(self.version == 1 || (!public && self.version == 2))
             || self.premio != PRIZE
             || self.red != "quicknet"
             || round(self.cierre, public)? != self.ronda
@@ -73,8 +73,11 @@ impl Lista {
             }
             *count += 1;
         }
-        if counts.values().any(|&n| n != 1 && n != 11)
-            || counts.values().filter(|&&n| n == 11).count() * 10 >= counts.len()
+        // V2 incluye extras simulados. El acta verifica la selección sobre la lista,
+        // sin exponer los pedidos ni acreditar los movimientos de pago.
+        if self.version == 1
+            && (counts.values().any(|&n| n != 1 && n != 11)
+                || counts.values().filter(|&&n| n == 11).count() * 10 >= counts.len())
         {
             return Err("La lista contiene bonificaciones incompatibles con las bases.");
         }
@@ -88,12 +91,12 @@ impl Lista {
 }
 impl Compromiso {
     #[cfg(target_arch = "wasm32")]
-    pub fn local(id: String, cierre: u64, titulares: Vec<u32>) -> Checked<Self> {
+    pub fn local(id: String, cierre: u64, titulares: Vec<u32>, extras: bool) -> Checked<Self> {
         if id == PUBLIC_ID {
             return Err("Identificador reservado.");
         }
         let lista = Lista {
-            version: 1,
+            version: if extras { 2 } else { 1 },
             id,
             premio: PRIZE.into(),
             cierre,
@@ -165,6 +168,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "Firma, lista y cálculo válidos. Ganador #{} · Suplentes {:?}",
         acta.ganador, acta.suplentes
     );
+    if acta.compromiso.lista.version == 2 {
+        println!(
+            "Lista con extras simulados. El acta solo comprueba la selección, sin validar pagos o invitaciones."
+        );
+    }
     if acta.compromiso.huella == PUBLIC_HASH {
         println!("Coincide con el ejemplo público.")
     } else {
