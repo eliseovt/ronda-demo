@@ -12,6 +12,6 @@ Puedes usar la misma orden con el acta descargada de tu prueba personal. El veri
 
 El [método](../metodo.txt) describe el formato de la lista y el cálculo. El ejemplo público se compara con la huella publicada en el compromiso. Las pruebas locales no tienen fecha certificada. La verificación no acredita que las cuentas representen personas distintas ni que se haya entregado un premio real.
 
-El ejemplo público conserva su lista original (versión 1). Una prueba local que incluya compras ficticias aprobadas genera una lista de versión 2. El acta permite reproducir la selección sobre todos los tickets incluidos. Los datos de los pedidos se quedan fuera del acta. El verificador no comprueba la procedencia de cada ticket, pagos o invitaciones.
+El ejemplo público conserva su lista original (versión 1). Una prueba local que incluya compras ficticias aprobadas o bonificaciones progresivas genera una lista de versión 2. El acta permite reproducir la selección sobre todos los tickets incluidos. Los datos de los pedidos se quedan fuera del acta. El verificador no comprueba la procedencia de cada ticket, pagos o invitaciones.
 
 La firma se verifica con [drand-verify](https://github.com/noislabs/drand-verify), bajo licencia Apache 2.0. La clave pública corresponde a la [red Quicknet](https://api.drand.sh/v2/beacons/quicknet/info).
